@@ -136,13 +136,71 @@ cc_defaults {
     local_include_dirs: ["include"],
 }
 
-cc_binary {
-    name: "gsid",
-    defaults: [
-        "gsid_defaults",
-    ],
+cc_library_static {
+    name: "libgsid_fiemap_shim",
     srcs: [
-        "daemon.cpp",
+        "ffi/fiemap_shim.cpp",
+    ],
+    local_include_dirs: [
+        "ffi",
+        "include",
+    ],
+    shared_libs: [
+        "libbase",
+        "libbinder",
+        "libcrypto",
+        "liblog",
+        "libutils",
+    ],
+    static_libs: [
+        "libavb",
+        "libcutils",
+        "libdm",
+        "libext4_utils",
+        "libfs_mgr",
+        "liblp",
+        "libselinux",
+        "libvold_binder",
+    ],
+    cflags: [
+        "-Wall",
+        "-Werror",
+    ],
+}
+
+rust_binary {
+    name: "gsid",
+    defaults: ["yasvara_hw_rust_defaults"],
+    prefer_rlib: true,
+    edition: "2021",
+    crate_name: "gsid",
+    srcs: ["rust/src/main.rs"],
+    rustlibs: [
+        "gsi_aidl_interface-rust",
+        "libbinder_rs",
+        "liblibc",
+        "liblog_rust",
+        "liblogger",
+    ],
+    static_libs: [
+        "libgsid_fiemap_shim",
+        "libavb",
+        "libcutils",
+        "libdm",
+        "libext4_utils",
+        "libfs_mgr",
+        "liblp",
+        "libselinux",
+        "libvold_binder",
+    ],
+    shared_libs: [
+        "libbase",
+        "libbinder",
+        "libc++",
+        "libcrypto",
+        "liblog",
+        "libutils",
+        "libvndksupport",
     ],
     required: [
         "mke2fs",
@@ -174,6 +232,9 @@ aidl_interface {
     backend: {
         ndk: {
             enabled: false,
+        },
+        rust: {
+            enabled: true,
         },
     },
 }
